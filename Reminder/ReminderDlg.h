@@ -8,7 +8,7 @@ class CReminderDlg : public CDialog
 {
 public:
     CReminderDlg(CWnd* pParent = NULL);
-    enum { IDD = 102 }; // VS2008默认对话框ID通常是102，如果编译报错可改为 IDD_REMINDER_DIALOG
+    enum { IDD = 102 }; 
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -27,15 +27,20 @@ private:
     NOTIFYICONDATA m_nid;
     int m_nEditIndex;
 
-    // 纯代码动态创建控件，告别闪退！
+    // 控件定义
     CTabCtrl m_TabCtrl;
     CListCtrl m_List;
     CStatic m_stStart, m_stCron, m_stMsg;
-    CEdit m_EditStart, m_EditCron, m_EditMsg;
+    
+    CDateTimeCtrl m_dtStart; // 使用原生日期时间控件，彻底杜绝格式错误
+    CEdit m_EditCron, m_EditMsg;
     CButton m_BtnAdd, m_ChkAuto, m_ChkTray, m_ChkMin, m_BtnSave;
 
     void InitTrayIcon();
     void UpdateTabVisibility();
-    bool CheckCron(CString strCron);
     void SetAutoStartReg(BOOL bEnable);
+
+    // Cron 解析相关
+    bool CheckCron(CString strCron);
+    bool MatchCronPart(CString part, int value);
 };

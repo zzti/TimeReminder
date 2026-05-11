@@ -28,6 +28,7 @@ Debug/
 *.aps
 *.suo
 .vs/
+*.ncb
 
 # 数据库文件
 *.rar
