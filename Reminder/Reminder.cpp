@@ -35,6 +35,38 @@ CReminderApp theApp;
 
 BOOL CReminderApp::InitInstance()
 {
+	// ========================================================
+    // 新增：单实例运行控制 (互斥量检测)
+    // ========================================================
+    // 创建一个全局唯一的互斥量名称
+    HANDLE hMutex = ::CreateMutex(NULL, FALSE, _T("MyReminderApp_Unique_Instance_Mutex_2023"));
+    if (hMutex != NULL && GetLastError() == ERROR_ALREADY_EXISTS)
+    {
+        // 发现已经有一个实例在运行了！
+        
+        // 尝试寻找已经运行的主窗口
+        // 【注意】：这里的 _T("定点提醒") 是您主窗口的标题。
+        // 如果您的对话框左上角标题叫别的名字（比如 "Reminder"），请将这里改成对应的名字！
+        HWND hWndOld = ::FindWindow(NULL, _T("Reminder")); 
+        
+        if (hWndOld != NULL)
+        {
+            // 如果窗口处于隐藏状态（比如最小化到托盘了），则恢复显示
+            if (!::IsWindowVisible(hWndOld) || ::IsIconic(hWndOld)) 
+            {
+                ::ShowWindow(hWndOld, SW_RESTORE);
+            }
+            // 将已经运行的窗口强制拉到屏幕最前面
+            ::SetForegroundWindow(hWndOld);
+        }
+        
+        // 释放句柄并直接退出当前新启动的进程
+        CloseHandle(hMutex);
+        return FALSE; 
+    }
+    // ========================================================
+
+    // ... 下面保留您原本的 InitInstance 代码 ...
 	// 如果一个运行在 Windows XP 上的应用程序清单指定要
 	// 使用 ComCtl32.dll 版本 6 或更高版本来启用可视化方式，
 	//则需要 InitCommonControlsEx()。否则，将无法创建窗口。
