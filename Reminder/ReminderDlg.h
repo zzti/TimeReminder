@@ -4,6 +4,32 @@
 #define WM_TRAYICON_MSG (WM_USER + 100)
 #define IDM_TRAY_EXIT   32771
 
+// ========================================================
+// 新增：高颜值全屏霸屏窗口类 (无边框自绘)
+// ========================================================
+class CFullScreenAlert : public CWnd
+{
+public:
+    CFullScreenAlert(CString strMsg, bool* pActiveFlag);
+    virtual ~CFullScreenAlert();
+    void Show();
+
+protected:
+    CString m_strMsg;
+    bool* m_pActiveFlag;
+    CRect m_btnRect;
+    bool m_bHover;
+
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
+    afx_msg void OnPaint();
+    afx_msg BOOL OnEraseBkgnd(CDC* pDC);
+    afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
+    afx_msg void OnMouseMove(UINT nFlags, CPoint point);
+    afx_msg void OnDestroy();
+    DECLARE_MESSAGE_MAP()
+};
+
+
 class CReminderDlg : public CDialog
 {
 public:
@@ -18,11 +44,11 @@ protected:
     afx_msg void OnTimer(UINT_PTR nIDEvent);
     afx_msg LRESULT OnTrayIcon(WPARAM wParam, LPARAM lParam);
     afx_msg void OnTcnSelchangeTab(NMHDR *pNMHDR, LRESULT *pResult);
-    afx_msg void OnBnClickedBtnAdd();
-    afx_msg void OnBnClickedBtnSave();
-    afx_msg void OnBnClickedBtnParse(); 
-    afx_msg void OnBnClickedBtnClear(); // 新增：清屏按钮
-    afx_msg void OnCbnSelchangeCmbMode(); // 新增：模式切换事件
+    afx_msg void OnBnClickedBtnAdd(); //增加按钮
+    afx_msg void OnBnClickedBtnSave();//保存
+    afx_msg void OnBnClickedBtnParse(); //解析cron
+    afx_msg void OnBnClickedBtnClear(); // 清屏按钮
+    afx_msg void OnCbnSelchangeCmbMode(); // 模式切换事件
     afx_msg void OnNMDblclkList(NMHDR *pNMHDR, LRESULT *pResult);
     DECLARE_MESSAGE_MAP()
 
