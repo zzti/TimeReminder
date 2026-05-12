@@ -88,4 +88,9 @@ private:
     
     CString TranslateCron(CString strCron);
     CString TranslateCronPart(CString part, CString unit, CString anyStr);
+
+	// 新增：连续循环模式的处理函数
+    bool CheckLoopInterval(CString strRule, CTime now);
+    CString TranslateLoopInterval(CString strRule);
+
 };
