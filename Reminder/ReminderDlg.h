@@ -50,6 +50,12 @@ protected:
     afx_msg void OnBnClickedBtnClear(); // 清屏按钮
     afx_msg void OnCbnSelchangeCmbMode(); // 模式切换事件
     afx_msg void OnNMDblclkList(NMHDR *pNMHDR, LRESULT *pResult);
+
+	// 列表自定义绘制 (用于将停用项标红)
+    afx_msg void OnNMCustomdrawList(NMHDR *pNMHDR, LRESULT *pResult);
+    // 列表右键点击 (用于弹出菜单)
+    afx_msg void OnNMRClickList(NMHDR *pNMHDR, LRESULT *pResult);
+
     DECLARE_MESSAGE_MAP()
 
 private:

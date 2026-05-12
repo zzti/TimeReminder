@@ -6,15 +6,19 @@ struct CReminderItem {
     CString strStartTime;
     CString strCron;
     CString strMessage;
+
+    bool bEnabled; // 启用/停用状态
+    // 增加一个构造函数，新建时默认启用
+    CReminderItem() : bEnabled(true) {}
 };
 
 struct CAppConfig {
     BOOL bAutoStart;
     BOOL bCloseToTray;
     BOOL bStartMinimized;
-    int nNotifyMode; // 新增：0=系统通知, 1=一般窗口, 2=霸屏模态
-	
-	std::vector<CReminderItem> reminders;
+    int nNotifyMode; // 0=系统通知, 1=一般窗口, 2=霸屏模态
+    
+    std::vector<CReminderItem> reminders;
 
     CAppConfig() {
         bAutoStart = FALSE;
@@ -79,8 +83,19 @@ public:
                     if (cronPos >= 9 && cronEnd > cronPos) item.strCron = strLine.Mid(cronPos, cronEnd - cronPos);
 
                     int msgPos = strLine.Find(_T("\"msg\": \"")) + 8;
-                    int msgEnd = strLine.ReverseFind(_T('"'));
+                    //int msgEnd = strLine.ReverseFind(_T('"'));
+					int msgEnd = strLine.Find(_T("\""), msgPos);
+                    
                     if (msgPos >= 8 && msgEnd > msgPos) item.strMessage = UnescapeJson(strLine.Mid(msgPos, msgEnd - msgPos));
+
+                    // 【新增：读取 enabled 状态】
+                    int enabledPos = strLine.Find(_T("\"enabled\":"));
+                    if (enabledPos != -1) {
+                        int valPos = strLine.Find(_T(":"), enabledPos) + 1;
+                        item.bEnabled = (_ttoi(strLine.Mid(valPos)) != 0); // 1为true，0为false
+                    } else {
+                        item.bEnabled = true; // 兼容老版本的配置文件，没有该字段默认启用
+                    }
 
                     g_Config.reminders.push_back(item);
                 }
@@ -99,9 +114,13 @@ public:
             
             for (size_t i = 0; i < g_Config.reminders.size(); ++i) {
                 CString item;
-                item.Format(_T("    {\"start\": \"%s\", \"cron\": \"%s\", \"msg\": \"%s\"}%s\n"),
-                    (LPCTSTR)g_Config.reminders[i].strStartTime, (LPCTSTR)g_Config.reminders[i].strCron,
-                    (LPCTSTR)EscapeJson(g_Config.reminders[i].strMessage), (i == g_Config.reminders.size() - 1) ? _T("") : _T(","));
+                // 【修改：将 enabled 状态一起写入 json】
+                item.Format(_T("    {\"start\": \"%s\", \"cron\": \"%s\", \"msg\": \"%s\", \"enabled\": %d}%s\n"),
+                    (LPCTSTR)g_Config.reminders[i].strStartTime, 
+                    (LPCTSTR)g_Config.reminders[i].strCron,
+                    (LPCTSTR)EscapeJson(g_Config.reminders[i].strMessage), 
+                    g_Config.reminders[i].bEnabled ? 1 : 0, // 写入 1 或 0
+                    (i == g_Config.reminders.size() - 1) ? _T("") : _T(","));
                 strContent += item;
             }
             strContent += _T("  ]\n}\n");
