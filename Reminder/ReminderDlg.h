@@ -26,6 +26,7 @@ protected:
     afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
     afx_msg void OnMouseMove(UINT nFlags, CPoint point);
     afx_msg void OnDestroy();
+	afx_msg void PostNcDestroy();
     DECLARE_MESSAGE_MAP()
 };
 
