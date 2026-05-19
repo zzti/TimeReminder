@@ -19,7 +19,7 @@ protected:
     bool* m_pActiveFlag;
     CRect m_btnRect;
     bool m_bHover;
-
+	
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     afx_msg void OnPaint();
     afx_msg BOOL OnEraseBkgnd(CDC* pDC);
@@ -38,6 +38,8 @@ public:
     enum { IDD = 102 }; 
 
 protected:
+	bool m_bSessionLocked;
+
     virtual void DoDataExchange(CDataExchange* pDX);
     virtual BOOL OnInitDialog();
     afx_msg void OnSysCommand(UINT nID, LPARAM lParam);
@@ -56,7 +58,8 @@ protected:
     afx_msg void OnNMCustomdrawList(NMHDR *pNMHDR, LRESULT *pResult);
     // 列表右键点击 (用于弹出菜单)
     afx_msg void OnNMRClickList(NMHDR *pNMHDR, LRESULT *pResult);
-
+	afx_msg void OnDestroy();
+	afx_msg LRESULT OnSessionChange(WPARAM wParam, LPARAM lParam);
     DECLARE_MESSAGE_MAP()
 
 private:
